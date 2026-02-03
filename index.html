@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday!</title>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  overflow: hidden;
+  background: #000;
+}
+
+/* ===== BEACH BACKGROUND ===== */
+.bg, .bg.next {
+  position: fixed;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transition: opacity 2.5s ease, transform 14s ease;
+  z-index: 0;
+}
+.bg { opacity: 1; transform: scale(1.05); }
+.bg.next { opacity: 0; transform: scale(1.12); }
+
+/* ===== WAVE OVERLAY ===== */
+.wave {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(255,255,255,0.05),
+    rgba(255,255,255,0.05) 12px,
+    rgba(255,255,255,0.02) 12px,
+    rgba(255,255,255,0.02) 24px
+  );
+  animation: waves 28s linear infinite;
+}
+@keyframes waves {
+  from { background-position: 0 0; }
+  to { background-position: 600px 600px; }
+}
+
+/* ===== CENTER CARD ===== */
+.wrapper {
+  position: relative;
+  z-index: 3;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.container {
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(8px);
+  border-radius: 28px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  padding: 54px 38px;
+  text-align: center;
+  max-width: 460px;
+  width: 100%;
+  animation: popIn 1.2s cubic-bezier(.77,0,.18,1);
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(.85) translateY(40px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+h1 {
+  font-size: 2.5rem;
+  color: #fff;
+  margin-bottom: 0.5em;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+
+.subtitle {
+  color: #fcb69f;
+  font-size: 1.2rem;
+  margin-bottom: 1.2em;
+}
+
+.wish {
+  color: #fff;
+  font-size: 1.1rem;
+  margin-bottom: 2em;
+}
+
+/* ===== BUTTONS ===== */
+.nav-btn {
+  margin: 10px;
+  padding: 12px 26px;
+  border: none;
+  border-radius: 999px;
+  font-size: 1.05em;
+  font-weight: 600;
+  cursor: pointer;
+  background: linear-gradient(90deg,#fff 60%,#fcb69f 100%);
+  color: #6a4bc6;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  transition: transform .2s, box-shadow .2s;
+}
+.nav-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px rgba(0,0,0,0.35);
+}
+
+/* ===== MODALS ===== */
+.modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.75);
+  z-index: 10;
+}
+.modal.active { display: flex; }
+
+.modal-content {
+  position: relative;
+  background: rgba(255,255,255,0.96);
+  color: #6a4bc6;
+  border-radius: 22px;
+  padding: 32px 26px;
+  max-width: 360px;
+  width: 90%;
+  text-align: center;
+  animation: popIn .6s ease;
+}
+
+.modal-img {
+  width: 100%;
+  height: 180px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+  background-size: cover;
+  background-position: center;
+  animation: zoom 14s linear infinite;
+}
+@keyframes zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.18); }
+}
+
+.close {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  font-size: 1.6em;
+  cursor: pointer;
+  color: #b983ff;
+}
+
+/* ===== SECRET SURPRISE ===== */
+.secret {
+  position: fixed;
+  bottom: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 16px 26px;
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(10px);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 1.05rem;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+.secret.show {
+  animation: reveal 6s ease forwards;
+}
+@keyframes reveal {
+  0% { opacity: 0; transform: translate(-50%, 20px); }
+  15% { opacity: 1; transform: translate(-50%, 0); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -10px); }
+}
+
+/* ===== HIDDEN HEART ===== */
+.heart {
+  position: fixed;
+  bottom: 14px;
+  right: 18px;
+  font-size: 1.8rem;
+  color: #ff1e1e;
+  opacity: 0.45;              /* 👈 subtle fade */
+  cursor: pointer;
+  z-index: 7;
+  transition: opacity .4s ease, transform .3s ease;
+}
+
+.heart:hover {
+  opacity: 0.9;               /* 👈 brightens on hover */
+  transform: scale(1.15);
+}
+
+/* ===== PERRY THE PLATYPUS ===== */
+.perry {
+  position: fixed;
+  bottom: 16px;
+  left: 18px;
+  width: 44px;
+  height: auto;
+  opacity: 0;
+  z-index: 7;
+  animation: perryFade 7s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes perryFade {
+  0%   { opacity: 0; transform: translateY(6px) scale(0.95); }
+  25%  { opacity: 0.6; transform: translateY(0) scale(1); }
+  50%  { opacity: 0.85; }
+  75%  { opacity: 0.6; }
+  100% { opacity: 0; transform: translateY(-6px) scale(0.95); }
+}
+
+.perry-wrapper {
+  position: fixed;
+  bottom: 16px;
+  left: 18px;
+  z-index: 7;
+}
+
+.perry-msg {
+  position: absolute;
+  bottom: 52px;
+  left: 0;
+  background: rgba(0,0,0,0.75);
+  color: #fff;
+  font-size: 0.8rem;
+  padding: 6px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .3s ease, transform .3s ease;
+  pointer-events: none;
+}
+
+.perry-wrapper:hover .perry-msg {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ===== CONFETTI ===== */
+canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+<div class="bg next"></div>
+<div class="wave"></div>
+
+<canvas id="confetti"></canvas>
+
+<div class="wrapper">
+  <div class="container">
+    <h1>Happy Birthday, Prerna ❤️</h1>
+    <div class="subtitle">Wishing you a day as special and unique as you are!</div>
+    <div class="wish">
+      May your day sparkle like a K-Drama finale and your year be as magical as a BTS concert.
+    </div>
+    <button class="nav-btn">🎁 Click Me!</button>
+    <button class="nav-btn">🎁 Click Me Too!</button>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal" id="modal0">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal(0)">&times;</span>
+    <div class="modal-img" id="img0"></div>
+    “You are loved more than you know. May your dreams take flight this year!”
+    <div style="font-size:2em;margin-top:8px;">💜</div>
+  </div>
+</div>
+
+<div class="modal" id="modal1">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal(1)">&times;</span>
+    <div class="modal-img" id="img1"></div>
+    “Like a K-Drama hero, may you always find hope, love and adventure!”
+    <div style="font-size:2em;margin-top:8px;">🌟</div>
+  </div>
+</div>
+
+<!-- SECRET -->
+<div class="secret" id="secret">
+✨ Some surprises don’t come wrapped — they simply arrive.
+</div>
+
+<div class="heart" onclick="triggerSecret()">♥</div>
+
+
+<script>
+/* ===== IMAGES ===== */
+const backgrounds=[
+  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
+  "https://images.unsplash.com/photo-1501785888041-af3ef285b470",
+  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
+  "https://images.unsplash.com/photo-1470115636492-6d2b56f9146d"
+];
+const modalImages=[
+  "https://images.unsplash.com/photo-1493558103817-58b2924bce98",
+  "https://images.unsplash.com/photo-1506929562872-bb421503ef21"
+];
+
+/* ===== BACKGROUND SLIDESHOW ===== */
+let i=0;
+const bgA=document.querySelector(".bg");
+const bgB=document.querySelector(".bg.next");
+bgA.style.backgroundImage=`url(${backgrounds[0]})`;
+setInterval(()=>{
+  i=(i+1)%backgrounds.length;
+  bgB.style.backgroundImage=`url(${backgrounds[i]})`;
+  bgB.style.opacity=1;
+  setTimeout(()=>{
+    bgA.style.backgroundImage=bgB.style.backgroundImage;
+    bgB.style.opacity=0;
+  },2500);
+},9000);
+
+/* ===== MODALS ===== */
+const buttons=document.querySelectorAll(".nav-btn");
+buttons[0].onclick=()=>openModal(0);
+buttons[1].onclick=()=>openModal(1);
+
+function openModal(i){
+  document.getElementById("modal"+i).classList.add("active");
+  document.getElementById("img"+i).style.backgroundImage=`url(${modalImages[i]})`;
+}
+function closeModal(i){
+  document.getElementById("modal"+i).classList.remove("active");
+}
+document.querySelectorAll(".modal").forEach(m=>{
+  m.onclick=e=>{ if(e.target===m) m.classList.remove("active"); };
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")
+    document.querySelectorAll(".modal").forEach(m=>m.classList.remove("active"));
+});
+
+/* ===== SECRET TRIGGERS ===== */
+let secretShown=false;
+function triggerSecret(){
+  if(secretShown) return;
+  secretShown=true;
+  document.getElementById("secret").classList.add("show");
+}
+setTimeout(triggerSecret,8000);
+
+/* Long press on buttons */
+buttons.forEach(btn=>{
+  let timer;
+  btn.addEventListener("mousedown",()=>timer=setTimeout(triggerSecret,2000));
+  btn.addEventListener("mouseup",()=>clearTimeout(timer));
+  btn.addEventListener("mouseleave",()=>clearTimeout(timer));
+});
+
+/* Konami code */
+const code=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
+let pos=0;
+document.addEventListener("keydown",e=>{
+  if(e.key===code[pos]){
+    pos++;
+    if(pos===code.length){ triggerSecret(); pos=0; }
+  } else pos=0;
+});
+
+/* ===== CONFETTI ===== */
+const canvas=document.getElementById("confetti");
+const ctx=canvas.getContext("2d");
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight;}
+resize();addEventListener("resize",resize);
+const pieces=Array.from({length:120},()=>({
+  x:Math.random()*canvas.width,
+  y:Math.random()*canvas.height,
+  r:4+Math.random()*6,
+  s:1+Math.random()*2
+}));
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  pieces.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle="rgba(255,255,255,0.8)";
+    ctx.fill();
+    p.y+=p.s;
+    if(p.y>canvas.height) p.y=0;
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+<div class="perry-wrapper">
+  <img src="perry.png" class="perry" alt="Perry the Platypus">
+  <div class="perry-msg">Agent P is watching 👀</div>
+</div>
+
+</body>
+</html>
